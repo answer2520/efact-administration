@@ -1,36 +1,31 @@
 /**
- * Modèle de données Entreprise — conforme au contrat d'API CLAUDE.md.
+ * Modèle Entreprise — conforme au contrat de l'API déployée.
  *
- * Champs définis dans le contrat :
- *   idEntreprise, nif, nomEntreprise, username
- *
- * Le champ `password` (identifiants OBR) n'est JAMAIS renvoyé par l'API
- * d'administration et n'apparaît donc pas dans ce type. Il est uniquement
- * présent dans les FormData de création/modification.
+ * L'API retourne : _id, legalName, nif, obrUsername, phone, status
  */
+export type EntrepriseStatus = "pending" | "active" | "inactive" | "suspended";
+
 export interface Entreprise {
-  idEntreprise: string;
+  _id: string;
+  legalName: string;
   nif: string;
-  nomEntreprise: string;
-  /** Identifiant OBR (eBMS) — unique, sert à l'app mobile, pas à la connexion plateforme. */
-  username: string;
+  obrUsername?: string;
+  phone?: string;
+  status: EntrepriseStatus;
 }
 
 /** Données du formulaire de création. */
 export interface EntrepriseCreateData {
+  legalName: string;
   nif: string;
-  nomEntreprise: string;
-  username: string;
-  /** Mot de passe OBR (eBMS) — chiffré en base, jamais renvoyé par l'API. */
-  password: string;
+  obrUsername?: string;
+  phone?: string;
 }
 
-/**
- * Données du formulaire de modification.
- * `password` absent = inchangé (ne pas envoyer le champ, pas une chaîne vide).
- */
+/** Données du formulaire de modification. */
 export interface EntrepriseUpdateData {
-  nomEntreprise: string;
-  username: string;
-  password?: string;
+  legalName?: string;
+  nif?: string;
+  obrUsername?: string;
+  phone?: string;
 }

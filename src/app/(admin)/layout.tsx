@@ -26,6 +26,15 @@ function IconLogout() {
   );
 }
 
+function IconKey() {
+  return (
+    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <circle cx="8" cy="15" r="4" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="m10.85 12.15 8.65-8.65 2 2-2 2 1.5 1.5-2 2-1.5-1.5-4.65 4.65" />
+    </svg>
+  );
+}
+
 /* ── Items de navigation ───────────────────────────────────────────────── */
 const NAV_ITEMS = [
   {
@@ -34,6 +43,12 @@ const NAV_ITEMS = [
     icon: <IconBuilding />,
     /** On est actif si le path commence par /entreprises */
     matchPrefix: "/entreprises",
+  },
+  {
+    href: "/permissions",
+    label: "Permissions",
+    icon: <IconKey />,
+    matchPrefix: "/permissions",
   },
 ];
 
@@ -128,6 +143,7 @@ function Breadcrumb({ pathname }: { pathname: string }) {
     modifier: "Modifier",
     roles: "Rôles",
     employes: "Employés",
+    permissions: "Permissions",
   };
 
   const crumbs: { label: string; href: string }[] = [];

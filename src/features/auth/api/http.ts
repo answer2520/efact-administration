@@ -1,29 +1,27 @@
 import { httpClient } from "@/lib/http-client";
-import type { AuthApi } from "./index";
+import type { AdminUser, AuthApi } from "./index";
+
+interface LoginResponse {
+  token: string;
+  data: { user: AdminUser };
+}
 
 export const httpAuthApi: AuthApi = {
   async login(username, password) {
-    return httpClient<{ token: string }>("/auth/login", {
+    const res = await httpClient<LoginResponse>("/admin/login", {
       method: "POST",
       body: { username, password },
       skipAuth: true,
     });
+    return { token: res.token, user: res.data.user };
   },
 
   async logout() {
-    await httpClient<void>("/auth/logout", { method: "POST" });
+    // The API has no logout endpoint; clear token client-side only.
   },
 
   async verifyToken(token) {
-    try {
-      await httpClient<{ valid: boolean }>("/auth/verify", {
-        method: "POST",
-        body: { token },
-        skipAuth: true,
-      });
-      return true;
-    } catch {
-      return false;
-    }
+    // No /auth/verify endpoint exists; treat any non-empty token as valid.
+    return token.length > 0;
   },
 };

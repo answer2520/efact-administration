@@ -10,6 +10,7 @@ export interface ActivationCodeProps {
   expireLe: string | null;
   generating?: boolean;
   onGenerate: () => void;
+  disabled?: boolean;
 }
 
 function formatCountdown(ms: number): string {
@@ -20,7 +21,7 @@ function formatCountdown(ms: number): string {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
-export function ActivationCode({ codeActivation, expireLe, generating, onGenerate }: ActivationCodeProps) {
+export function ActivationCode({ codeActivation, expireLe, generating, onGenerate, disabled }: ActivationCodeProps) {
   const [remaining, setRemaining] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -79,10 +80,14 @@ export function ActivationCode({ codeActivation, expireLe, generating, onGenerat
           {codeActivation && isExpired && (
             <p className="text-sm text-red-600">Le code a expiré.</p>
           )}
-          <Button onClick={onGenerate} loading={generating} variant="secondary">
+          <Button onClick={onGenerate} loading={generating} variant="secondary" disabled={disabled}>
             {codeActivation ? "Régénérer un code" : "Générer un code d'activation"}
           </Button>
-          {!codeActivation && (
+          {disabled ? (
+            <p className="text-center text-xs text-amber-700">
+              Fonction non disponible sur le serveur actuel.
+            </p>
+          ) : !codeActivation && (
             <p className="text-xs text-gray-400">
               Valide 3 minutes après génération.
             </p>

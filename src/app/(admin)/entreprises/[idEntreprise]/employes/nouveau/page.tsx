@@ -16,13 +16,23 @@ export default function NouvelEmployePage() {
   const router = useRouter();
 
   const [roles, setRoles] = useState<Role[]>([]);
+  const [loadingRoles, setLoadingRoles] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     rolesApi.list(idEntreprise)
-      .then(setRoles)
-      .catch(() => setError("Impossible de charger les rôles."));
+      .then((loadedRoles) => {
+        setRoles(loadedRoles);
+        setError(loadedRoles.length ? null : "Aucun rôle n'est configuré pour cette entreprise. Créez d'abord un rôle.");
+      })
+      .catch((err: unknown) => {
+        const detail = err instanceof ApiError
+          ? `${err.message} (HTTP ${err.status})`
+          : "Vérifiez la configuration de l'API et réessayez.";
+        setError(`Impossible de charger les rôles depuis /api/v1/roles. ${detail}`);
+      })
+      .finally(() => setLoadingRoles(false));
   }, [idEntreprise]);
 
   async function handleSubmit(data: EmployeCreateData) {
@@ -32,7 +42,9 @@ export default function NouvelEmployePage() {
       await employesApi.create(idEntreprise, data);
       router.push(`/entreprises/${idEntreprise}`);
     } catch (err) {
-      setError(err instanceof ApiError ? getErrorMessage(err.code) : getErrorMessage("INTERNAL_ERROR"));
+      setError(err instanceof ApiError
+        ? `${getErrorMessage(err.code)} (HTTP ${err.status}: ${err.message})`
+        : err instanceof Error ? err.message : getErrorMessage("INTERNAL_ERROR"));
       setSubmitting(false);
     }
   }
@@ -51,7 +63,11 @@ export default function NouvelEmployePage() {
       )}
 
       <div className="rounded-xl bg-white p-6 shadow-sm">
-        <EmployeForm roles={roles} onSubmit={handleSubmit} submitting={submitting} />
+        {loadingRoles ? (
+          <p className="text-sm text-[#6B778C]">Chargement des rôles…</p>
+        ) : roles.length > 0 ? (
+          <EmployeForm roles={roles} onSubmit={handleSubmit} submitting={submitting} />
+        ) : <p className="text-sm text-amber-700">{error ?? "Aucun rôle n'est disponible pour cette entreprise. Créez d'abord un rôle."}</p>}
       </div>
     </div>
   );

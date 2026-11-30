@@ -14,14 +14,20 @@ export interface EmployeFormProps {
   submitting?: boolean;
 }
 
-export function EmployeForm({ initialData, roles, onSubmit, submitting }: EmployeFormProps) {
+export function EmployeForm(props: EmployeFormProps) {
+  const { initialData, roles, submitting } = props;
   const [nomEmployee, setNomEmployee] = useState(initialData?.nomEmployee ?? "");
   const [roleId, setRoleId] = useState(initialData?.roleId ?? "");
+  const [phone, setPhone] = useState(initialData?.phone ?? "");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!nomEmployee.trim() || !roleId) return;
-    await onSubmit({ nomEmployee, roleId });
+    if (!nomEmployee.trim() || !roleId || (!initialData && !phone.trim())) {
+      return;
+    }
+    await props.onSubmit(initialData
+      ? { nomEmployee, roleId }
+      : { nomEmployee, roleId, phone });
   }
 
   return (
@@ -33,6 +39,17 @@ export function EmployeForm({ initialData, roles, onSubmit, submitting }: Employ
         onChange={(e) => setNomEmployee(e.target.value)}
         required
       />
+
+      {!initialData && (
+        <Input
+          label="Téléphone"
+          name="phone"
+          type="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          required
+        />
+      )}
 
       <div className="flex flex-col gap-1">
         <label htmlFor="roleId" className="text-sm font-medium text-gray-700">

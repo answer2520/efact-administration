@@ -37,18 +37,19 @@ export default function EntrepriseDetailPage() {
 
   function loadData() {
     setLoading(true);
-    Promise.all([
-      entreprisesApi.getById(idEntreprise),
-      employesApi.list(idEntreprise),
-      rolesApi.list(idEntreprise),
-    ])
-      .then(([ent, emp, rls]) => {
-        setEntreprise(ent);
-        setEmployes(emp);
-        setRoles(rls);
-      })
+    setError(null);
+
+    // Les informations de l'entreprise sont indispensables à cet écran.
+    // Les routes employés/rôles ne sont pas toujours disponibles sur l'API
+    // déployée : leur échec ne doit pas masquer les informations principales.
+    entreprisesApi
+      .getById(idEntreprise)
+      .then(setEntreprise)
       .catch(() => setError("Impossible de charger les données de l'entreprise."))
       .finally(() => setLoading(false));
+
+    employesApi.list(idEntreprise).then(setEmployes).catch(() => setEmployes([]));
+    rolesApi.list(idEntreprise).then(setRoles).catch(() => setRoles([]));
   }
 
   useEffect(() => { loadData(); }, [idEntreprise]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -108,13 +109,12 @@ export default function EntrepriseDetailPage() {
           ← Retour aux entreprises
         </Link>
         <div className="mt-2 flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-[#172B4D]">{entreprise.nomEntreprise}</h1>
+          <h1 className="text-xl font-semibold text-[#172B4D]">{entreprise.legalName}</h1>
           <Link href={`/entreprises/${idEntreprise}/modifier`}>
             <Button variant="secondary" size="sm">Modifier</Button>
           </Link>
         </div>
-        <p className="mt-1 font-mono text-sm text-[#6B778C]">NIF : {entreprise.nif}</p>
-      </div>
+        <p className="mt-1 font-mono text-sm text-[#6B778C]">NIF : {entreprise.nif}</p>      </div>
 
       {/* ── Onglets ──────────────────────────────────────────────── */}
       <div className="mb-6 flex gap-1 border-b border-[#D2DCE8]">
@@ -137,10 +137,16 @@ export default function EntrepriseDetailPage() {
       {tab === "infos" && (
         <div className="rounded-xl bg-white p-6 shadow-sm">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+            <dt className="text-[#6B778C]">Nom légal</dt>
+            <dd className="text-[#172B4D]">{entreprise.legalName}</dd>
             <dt className="text-[#6B778C]">NIF</dt>
             <dd className="font-mono text-[#172B4D]">{entreprise.nif}</dd>
             <dt className="text-[#6B778C]">Username OBR</dt>
-            <dd className="text-[#172B4D]">{entreprise.username}</dd>
+            <dd className="text-[#172B4D]">{entreprise.obrUsername ?? "—"}</dd>
+            <dt className="text-[#6B778C]">Téléphone</dt>
+            <dd className="text-[#172B4D]">{entreprise.phone ?? "—"}</dd>
+            <dt className="text-[#6B778C]">Statut</dt>
+            <dd className="text-[#172B4D] capitalize">{entreprise.status}</dd>
           </dl>
         </div>
       )}

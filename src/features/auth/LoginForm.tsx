@@ -79,10 +79,6 @@ export function LoginForm() {
           Se connecter
         </Button>
       </form>
-
-      <p className="mt-6 text-center text-xs text-[#6B778C]">
-        Mode démo : <span className="font-medium text-[#172B4D]">admin / admin</span>
-      </p>
     </div>
   );
 }
