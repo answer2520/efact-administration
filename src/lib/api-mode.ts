@@ -9,7 +9,8 @@
 export type ApiMode = "fake" | "http";
 
 export function getApiMode(): ApiMode {
-  const raw = process.env.API_MODE ?? "fake";
+  // NEXT_PUBLIC_ prefix is required for the variable to be available in the browser bundle.
+  const raw = process.env.NEXT_PUBLIC_API_MODE ?? "fake";
   return raw === "http" ? "http" : "fake";
 }
 

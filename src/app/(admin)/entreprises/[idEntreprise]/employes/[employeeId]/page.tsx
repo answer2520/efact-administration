@@ -99,11 +99,13 @@ export default function EmployeDetailPage() {
           expireLe={expireLe}
           generating={generating}
           onGenerate={handleGenerateCode}
+          disabled
         />
         <DeviceCard
           deviceId={employe.deviceId}
           unlinking={unlinking}
           onUnlink={handleUnlink}
+          unlinkDisabled
         />
       </div>
     </div>

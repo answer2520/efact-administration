@@ -11,14 +11,12 @@ import {
   EntrepriseUpdateErrors,
 } from "../schema";
 
-/* ---- mode création ---- */
 interface CreateProps {
   mode: "create";
   onSubmit: (data: EntrepriseCreateData) => Promise<void>;
   submitting?: boolean;
 }
 
-/* ---- mode modification ---- */
 interface EditProps {
   mode: "edit";
   initialData: Entreprise;
@@ -30,16 +28,12 @@ export type EntrepriseFormProps = CreateProps | EditProps;
 
 export function EntrepriseForm(props: EntrepriseFormProps) {
   const isEdit = props.mode === "edit";
+  const initial = isEdit ? (props as EditProps).initialData : null;
 
-  const [nif, setNif] = useState(isEdit ? (props as EditProps).initialData.nif : "");
-  const [nomEntreprise, setNomEntreprise] = useState(
-    isEdit ? (props as EditProps).initialData.nomEntreprise : "",
-  );
-  const [username, setUsername] = useState(
-    isEdit ? (props as EditProps).initialData.username : "",
-  );
-  // En mode édition, password vide = inchangé
-  const [password, setPassword] = useState("");
+  const [legalName, setLegalName] = useState(initial?.legalName ?? "");
+  const [nif, setNif] = useState(initial?.nif ?? "");
+  const [obrUsername, setObrUsername] = useState(initial?.obrUsername ?? "");
+  const [phone, setPhone] = useState(initial?.phone ?? "");
 
   const [errors, setErrors] = useState<EntrepriseCreateErrors & EntrepriseUpdateErrors>({});
 
@@ -47,17 +41,13 @@ export function EntrepriseForm(props: EntrepriseFormProps) {
     e.preventDefault();
 
     if (!isEdit) {
-      const data: EntrepriseCreateData = { nif, nomEntreprise, username, password };
+      const data: EntrepriseCreateData = { legalName, nif, obrUsername, phone };
       const errs = validateEntrepriseCreate(data);
       setErrors(errs);
       if (Object.keys(errs).length > 0) return;
       await (props as CreateProps).onSubmit(data);
     } else {
-      const data: EntrepriseUpdateData = {
-        nomEntreprise,
-        username,
-        ...(password ? { password } : {}),
-      };
+      const data: EntrepriseUpdateData = { legalName, nif, obrUsername, phone };
       const errs = validateEntrepriseUpdate(data);
       setErrors(errs);
       if (Object.keys(errs).length > 0) return;
@@ -67,44 +57,43 @@ export function EntrepriseForm(props: EntrepriseFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {/* NIF non modifiable en édition */}
+      <Input
+        label="Nom légal"
+        name="legalName"
+        value={legalName}
+        onChange={(e) => setLegalName(e.target.value)}
+        error={errors.legalName}
+        placeholder="Example SARL"
+        required
+      />
+
       <Input
         label="NIF"
         name="nif"
         value={nif}
         onChange={(e) => setNif(e.target.value)}
         error={errors.nif}
-        required={!isEdit}
+        placeholder="123456789"
+        required
         disabled={isEdit}
       />
 
       <Input
-        label="Nom de l'entreprise"
-        name="nomEntreprise"
-        value={nomEntreprise}
-        onChange={(e) => setNomEntreprise(e.target.value)}
-        error={errors.nomEntreprise}
-        required
+        label="Username OBR (optionnel)"
+        name="obrUsername"
+        value={obrUsername}
+        onChange={(e) => setObrUsername(e.target.value)}
+        error={errors.obrUsername}
+        placeholder="obr-user"
       />
 
       <Input
-        label="Username OBR (eBMS)"
-        name="username"
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
-        error={errors.username}
-        required
-      />
-
-      <Input
-        label={isEdit ? "Mot de passe OBR (laisser vide = inchangé)" : "Mot de passe OBR (eBMS)"}
-        name="password"
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        error={errors.password}
-        required={!isEdit}
-        autoComplete="new-password"
+        label="Téléphone (optionnel)"
+        name="phone"
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+        error={errors.phone}
+        placeholder="123456789"
       />
 
       <div className="flex justify-end pt-2">

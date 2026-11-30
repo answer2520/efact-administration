@@ -13,6 +13,7 @@ export interface Employe {
   nomEmployee: string;
   idEntreprise: string;
   roleId: string;
+  phone?: string;
   /** Identifiant matériel du téléphone associé. null = aucun appareil. */
   deviceId: string | null;
   /** Date d'expiration du code d'activation (ISO 8601 UTC). null = pas de code généré. */
@@ -31,6 +32,7 @@ export interface ActivationCodeResponse {
 export interface EmployeCreateData {
   nomEmployee: string;
   roleId: string;
+  phone?: string;
 }
 
 /** Données du formulaire de modification d'un employé. */

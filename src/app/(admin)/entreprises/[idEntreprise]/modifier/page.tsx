@@ -19,7 +19,8 @@ export default function ModifierEntreprisePage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    entreprisesApi.getById(idEntreprise)
+    entreprisesApi
+      .getById(idEntreprise)
       .then(setEntreprise)
       .catch(() => setError("Impossible de charger l'entreprise."))
       .finally(() => setLoading(false));
