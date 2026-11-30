@@ -18,8 +18,8 @@ export default function NouvelleEntreprisePage() {
     setSubmitting(true);
     setError(null);
     try {
-      await entreprisesApi.create(data);
-      router.push("/entreprises");
+      const created = await entreprisesApi.create(data);
+      router.push(`/entreprises/${created._id}`);
     } catch (err) {
       setError(err instanceof ApiError ? getErrorMessage(err.code) : getErrorMessage("INTERNAL_ERROR"));
       setSubmitting(false);

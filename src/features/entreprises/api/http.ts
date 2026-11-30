@@ -2,27 +2,58 @@ import { httpClient } from "@/lib/http-client";
 import type { EntreprisesApi } from "./index";
 import type { Entreprise, EntrepriseCreateData, EntrepriseUpdateData } from "../types";
 
+/** GET /companies → { status, result, data: [...] } */
+interface ListResponse {
+  status: string;
+  result: number;
+  data: Entreprise[];
+}
+
+/** GET /companies/:id → { status, data: <company> } */
+interface SingleResponse {
+  status: string;
+  data: Entreprise;
+}
+
+/** POST /companies → { data: <company> } */
+interface CreateResponse {
+  data: Entreprise;
+}
+
+/** PATCH /companies/:id → { status, data: <company> } */
+interface UpdateResponse {
+  status: string;
+  data: Entreprise;
+}
+
 export const httpEntreprisesApi: EntreprisesApi = {
-  async list(params?: { search?: string }) {
-    const query = params?.search ? `?search=${encodeURIComponent(params.search)}` : "";
-    return httpClient<Entreprise[]>(`/entreprises${query}`);
+  async list() {
+    const res = await httpClient<ListResponse>("/companies");
+    return res.data;
   },
 
-  async getById(id: string) {
-    return httpClient<Entreprise>(`/entreprises/${id}`);
+  async getById(id) {
+    const res = await httpClient<SingleResponse>(`/companies/${id}`);
+    return res.data;
   },
 
   async create(data: EntrepriseCreateData) {
-    return httpClient<Entreprise>("/entreprises", { method: "POST", body: data });
+    const res = await httpClient<CreateResponse>("/companies", {
+      method: "POST",
+      body: data,
+    });
+    return res.data;
   },
 
-  async update(id: string, data: EntrepriseUpdateData) {
-    // password absent = inchangé (on n'envoie pas le champ)
-    const body: Record<string, string> = {
-      nomEntreprise: data.nomEntreprise,
-      username: data.username,
-    };
-    if (data.password) body.password = data.password;
-    return httpClient<Entreprise>(`/entreprises/${id}`, { method: "PUT", body });
+  async update(id, data: EntrepriseUpdateData) {
+    const res = await httpClient<UpdateResponse>(`/companies/${id}`, {
+      method: "PATCH",
+      body: data,
+    });
+    return res.data;
+  },
+
+  async delete(id) {
+    await httpClient<void>(`/companies/${id}`, { method: "DELETE" });
   },
 };

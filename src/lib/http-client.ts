@@ -35,7 +35,7 @@ export async function httpClient<T>(
     }
   }
 
-  const baseUrl = process.env.API_BASE_URL ?? "";
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
   let response: Response;
   try {
@@ -54,8 +54,23 @@ export async function httpClient<T>(
 
     try {
       const errorBody = await response.json();
-      code = errorBody.code ?? code;
-      message = errorBody.message ?? message;
+      // The API uses several error envelope shapes:
+      //   { "error": { "code", "message" } }   — global handler errors
+      //   { "status": "fail", "message" }       — AppError / JWT expiry
+      //   { "status": "fail", "errors": [...] } — Zod validation
+      if (errorBody.error) {
+        code = errorBody.error.code ?? code;
+        message = errorBody.error.message ?? message;
+      } else if (errorBody.status === "fail") {
+        code = response.status === 401 || response.status === 403
+          ? "NON_AUTHENTIFIE"
+          : "INTERNAL_ERROR";
+        message = errorBody.message ?? message;
+      } else if (typeof errorBody.message === "string") {
+        message = errorBody.message;
+      } else if (typeof errorBody.error === "string") {
+        message = errorBody.error;
+      }
     } catch {
       // Réponse sans corps JSON valide
     }

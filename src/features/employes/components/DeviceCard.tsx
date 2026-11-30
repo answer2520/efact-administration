@@ -7,9 +7,10 @@ export interface DeviceCardProps {
   deviceId: string | null;
   unlinking?: boolean;
   onUnlink?: () => void;
+  unlinkDisabled?: boolean;
 }
 
-export function DeviceCard({ deviceId, unlinking, onUnlink }: DeviceCardProps) {
+export function DeviceCard({ deviceId, unlinking, onUnlink, unlinkDisabled }: DeviceCardProps) {
   if (!deviceId) {
     return (
       <div className="rounded-lg border border-gray-200 p-4">
@@ -35,7 +36,7 @@ export function DeviceCard({ deviceId, unlinking, onUnlink }: DeviceCardProps) {
         <dd className="break-all font-mono text-xs text-gray-700">{deviceId}</dd>
       </dl>
 
-      {onUnlink && (
+      {onUnlink && !unlinkDisabled && (
         <div className="mt-4 border-t pt-3">
           <Button variant="danger" size="sm" loading={unlinking} onClick={onUnlink}>
             Dissocier l'appareil

@@ -4,10 +4,13 @@
  */
 const MESSAGES: Record<string, string> = {
   // Auth
+  AUTH_INVALID_CREDENTIALS: "Identifiants incorrects. Veuillez réessayer.",
   IDENTIFIANTS_INVALIDES: "Identifiants incorrects. Veuillez réessayer.",
   NON_AUTHENTIFIE: "Votre session a expiré. Veuillez vous reconnecter.",
+  NETWORK_ERROR: "Impossible de joindre le serveur. Vérifiez votre connexion.",
 
   // Entreprises
+  DUPLICATE_RESOURCE: "Cette ressource existe déjà (NIF ou username OBR en doublon).",
   NIF_DEJA_UTILISE: "Ce NIF est déjà utilisé par une autre entreprise.",
   USERNAME_DEJA_UTILISE: "Ce username OBR est déjà utilisé par une autre entreprise.",
 
@@ -15,6 +18,7 @@ const MESSAGES: Record<string, string> = {
   ROLE_ADMIN_PROTEGE: "Le rôle Admin par défaut ne peut pas être modifié ni supprimé.",
   ROLE_ATTRIBUE: "Ce rôle est encore attribué à un ou plusieurs employés.",
   PERMISSION_INCONNUE: "Une permission sélectionnée n'existe pas dans le catalogue.",
+  ENDPOINT_NON_DISPONIBLE: "Cette fonction n'est pas disponible sur l'API actuelle.",
 
   // Employés
   ROLE_AUTRE_ENTREPRISE: "Le rôle sélectionné n'appartient pas à cette entreprise.",

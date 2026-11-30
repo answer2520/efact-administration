@@ -1,8 +1,7 @@
 "use client";
 
-import { ChangeEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { EntrepriseList } from "@/features/entreprises/components/EntrepriseList";
 import { entreprisesApi } from "@/features/entreprises/api";
@@ -13,35 +12,37 @@ import { getErrorMessage } from "@/lib/error-messages";
 export default function EntreprisesPage() {
   const [entreprises, setEntreprises] = useState<Entreprise[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  async function fetchEntreprises(searchValue: string) {
+  async function fetchEntreprises() {
     setLoading(true);
     setError(null);
     try {
-      const data = await entreprisesApi.list({ search: searchValue || undefined });
+      const data = await entreprisesApi.list();
       setEntreprises(data);
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(getErrorMessage(err.code));
-      } else {
-        setError(getErrorMessage("INTERNAL_ERROR"));
-      }
+      setError(err instanceof ApiError ? getErrorMessage(err.code) : getErrorMessage("INTERNAL_ERROR"));
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchEntreprises("");
-  }, []);
+  useEffect(() => { fetchEntreprises(); }, []);
 
-  function handleSearch(e: ChangeEvent<HTMLInputElement>) {
-    const value = e.target.value;
-    setSearch(value);
-    fetchEntreprises(value);
+  async function handleDelete(id: string) {
+    if (!confirm("Supprimer cette entreprise définitivement ?")) return;
+    setDeletingId(id);
+    setDeleteError(null);
+    try {
+      await entreprisesApi.delete(id);
+      setEntreprises((prev) => prev.filter((e) => e._id !== id));
+    } catch (err) {
+      setDeleteError(err instanceof ApiError ? getErrorMessage(err.code) : getErrorMessage("INTERNAL_ERROR"));
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   return (
@@ -53,21 +54,19 @@ export default function EntreprisesPage() {
         </Link>
       </div>
 
-      <div className="mb-4 max-w-sm">
-        <Input
-          placeholder="Rechercher par NIF ou nom…"
-          value={search}
-          onChange={handleSearch}
-        />
-      </div>
-
       {error && (
-        <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
-        </div>
+        <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+      )}
+      {deleteError && (
+        <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{deleteError}</div>
       )}
 
-      <EntrepriseList entreprises={entreprises} loading={loading} />
+      <EntrepriseList
+        entreprises={entreprises}
+        loading={loading}
+        onDelete={handleDelete}
+        deletingId={deletingId}
+      />
     </div>
   );
 }

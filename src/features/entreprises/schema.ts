@@ -1,29 +1,31 @@
 import type { EntrepriseCreateData, EntrepriseUpdateData } from "./types";
 
 export interface EntrepriseCreateErrors {
+  legalName?: string;
   nif?: string;
-  nomEntreprise?: string;
-  username?: string;
-  password?: string;
+  obrUsername?: string;
+  phone?: string;
 }
 
 export interface EntrepriseUpdateErrors {
-  nomEntreprise?: string;
-  username?: string;
+  legalName?: string;
+  nif?: string;
+  obrUsername?: string;
+  phone?: string;
 }
 
 export function validateEntrepriseCreate(data: EntrepriseCreateData): EntrepriseCreateErrors {
   const errors: EntrepriseCreateErrors = {};
-  if (!data.nif.trim()) errors.nif = "Le NIF est obligatoire.";
-  if (!data.nomEntreprise.trim()) errors.nomEntreprise = "Le nom est obligatoire.";
-  if (!data.username.trim()) errors.username = "Le username OBR est obligatoire.";
-  if (!data.password.trim()) errors.password = "Le mot de passe OBR est obligatoire.";
+  if (!data.legalName?.trim()) errors.legalName = "Le nom légal est obligatoire.";
+  if (!data.nif?.trim()) errors.nif = "Le NIF est obligatoire.";
   return errors;
 }
 
 export function validateEntrepriseUpdate(data: EntrepriseUpdateData): EntrepriseUpdateErrors {
   const errors: EntrepriseUpdateErrors = {};
-  if (!data.nomEntreprise.trim()) errors.nomEntreprise = "Le nom est obligatoire.";
-  if (!data.username.trim()) errors.username = "Le username OBR est obligatoire.";
+  if (data.legalName !== undefined && !data.legalName.trim())
+    errors.legalName = "Le nom légal ne peut pas être vide.";
+  if (data.nif !== undefined && !data.nif.trim())
+    errors.nif = "Le NIF ne peut pas être vide.";
   return errors;
 }
