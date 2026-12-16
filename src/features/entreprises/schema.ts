@@ -3,6 +3,7 @@ import type { EntrepriseCreateData, EntrepriseUpdateData } from "./types";
 export interface EntrepriseCreateErrors {
   legalName?: string;
   nif?: string;
+  obrPassword?: string;
   obrUsername?: string;
   phone?: string;
 }

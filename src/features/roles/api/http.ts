@@ -46,6 +46,7 @@ function toRole(role: ApiRole): Role {
 }
 
 async function permissionIds(codes: string[]): Promise<string[]> {
+  if (codes.length === 0) return [];
   const res = await httpClient<CollectionResponse<ApiPermission>>("/permissions");
   const ids = new Map(res.data.map((permission) => [permission.key, permission._id]));
   const missing = codes.find((code) => !ids.has(code.toLowerCase()));
@@ -62,6 +63,9 @@ export const httpRolesApi: RolesApi = {
   },
 
   async create(idEntreprise: string, data: RoleFormData) {
+    if (!idEntreprise) {
+      throw new ApiError(400, "ENTREPRISE_REQUISE", "L'identifiant de l'entreprise est requis pour créer un rôle.");
+    }
     const permissions = await permissionIds(data.rights);
     const res = await httpClient<SingleResponse<ApiRole>>(`/roles/${idEntreprise}/create`, {
       method: "POST",

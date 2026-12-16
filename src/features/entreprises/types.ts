@@ -18,6 +18,7 @@ export interface Entreprise {
 export interface EntrepriseCreateData {
   legalName: string;
   nif: string;
+  obrPassword?: string;
   obrUsername?: string;
   phone?: string;
 }
