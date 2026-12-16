@@ -32,6 +32,7 @@ export function EntrepriseForm(props: EntrepriseFormProps) {
 
   const [legalName, setLegalName] = useState(initial?.legalName ?? "");
   const [nif, setNif] = useState(initial?.nif ?? "");
+  const [obrPassword, setObrPassword] = useState("");
   const [obrUsername, setObrUsername] = useState(initial?.obrUsername ?? "");
   const [phone, setPhone] = useState(initial?.phone ?? "");
 
@@ -41,7 +42,7 @@ export function EntrepriseForm(props: EntrepriseFormProps) {
     e.preventDefault();
 
     if (!isEdit) {
-      const data: EntrepriseCreateData = { legalName, nif, obrUsername, phone };
+      const data: EntrepriseCreateData = { legalName, nif, obrPassword, obrUsername, phone };
       const errs = validateEntrepriseCreate(data);
       setErrors(errs);
       if (Object.keys(errs).length > 0) return;
@@ -77,6 +78,18 @@ export function EntrepriseForm(props: EntrepriseFormProps) {
         required
         disabled={isEdit}
       />
+
+      {!isEdit && (
+        <Input
+          label="Mot de passe OBR (optionnel)"
+          name="obrPassword"
+          type="password"
+          value={obrPassword}
+          onChange={(e) => setObrPassword(e.target.value)}
+          error={errors.obrPassword}
+          placeholder="••••••••"
+        />
+      )}
 
       <Input
         label="Username OBR (optionnel)"

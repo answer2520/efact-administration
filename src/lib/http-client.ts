@@ -62,7 +62,10 @@ export async function httpClient<T>(
         code = errorBody.error.code ?? code;
         message = errorBody.error.message ?? message;
       } else if (errorBody.status === "fail") {
-        code = response.status === 401 || response.status === 403
+        // L'API retourne 400 pour les JWT expirés ("JWT token is expired")
+        const isJwtExpiry = typeof errorBody.message === "string" &&
+          errorBody.message.toLowerCase().includes("jwt");
+        code = (response.status === 401 || response.status === 403 || isJwtExpiry)
           ? "NON_AUTHENTIFIE"
           : "INTERNAL_ERROR";
         message = errorBody.message ?? message;
